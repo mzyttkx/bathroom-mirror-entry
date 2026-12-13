@@ -5,12 +5,19 @@ const NOTE =
   "Morning, my favorite disaster — coffee's made, keys are by the door, and I still choose you before caffeine.";
 
 // The gate: UTF-8 text, 1..140 characters, not only white space, one line.
-const chars = [...NOTE];
-if (chars.length < 1 || chars.length > 140) {
-  throw new Error(`note must be 1..140 characters, got ${chars.length}`);
+// Count code points, not UTF-16 units, so an em dash or emoji counts once.
+function validateNote(note: string): void {
+  const count = [...note].length;
+  if (count < 1 || count > 140) {
+    throw new Error(`note must be 1..140 characters, got ${count}`);
+  }
+  if (!note.trim()) throw new Error("note must not be only white space");
+  if (/[\r\n\u2028\u2029]/.test(note)) {
+    throw new Error("note must be a single line");
+  }
 }
-if (!NOTE.trim()) throw new Error("note must not be only white space");
-if (/[\r\n]/.test(NOTE)) throw new Error("note must be a single line");
+
+validateNote(NOTE);
 
 const out = process.env.ENTRY_OUT ?? "/output/entry.txt";
 mkdirSync(dirname(out), { recursive: true });
